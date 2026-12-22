@@ -118,9 +118,39 @@ That last click matters. For CK-8041, line 2 of `warehouse.csv` explicitly says 
 
 ### What the agent can actually do
 
-Open a shared follow-up in Jira and ask **Aftergreen Recovery** in Rovo, *What still needs to happen here?* Its read-only Forge action checks access to the issue and reads the saved review. Ask *What's blocking this issue?* and it can follow visible links up to two levels within the project. Even if someone marks the Jira issue Done, that status alone cannot establish that the warehouse released the order.
+Open a shared follow-up in Jira and ask **Aftergreen Recovery** in Rovo, *What still needs to happen here?* Its read-only Forge action checks access to the issue and reads the saved review. Ask *What’s blocking open work in this project?* and it can follow visible links up to two levels within the project. Even if someone marks the Jira issue Done, that status alone cannot establish that the warehouse released the order.
 
 In my Jira test, the issue panel and dashboard showed the same six checkouts. Two were ready, two held, one needed verification and one was done. Rovo found the draft and pointed to the outstanding review. The person who approves the evidence and the owner who dispatches work retain control.
+
+### When the graph and the issue disagree
+
+I tested an issue with three Jira blocker links. Teamwork Graph returned zero matches. Aftergreen kept the three visible Jira links, marked their source, and checked their statuses. One had already been completed. The other two still needed someone’s attention.
+
+I also connected a separate MCP client to Aftergreen’s Forge endpoint. It discovered three tools. A live call for the six-checkout follow-up returned evidence revision 2 and the same review request as Jira.
+
+### Which issue is holding up the work?
+
+Open a Jira issue with known links, expand **Aftergreen recovery**, then choose **Check dependencies**. Aftergreen queries Atlassian Teamwork Graph for related work, reconciles the result with current Jira links, and reopens each distinct issue using your Jira permissions. Jira’s Blocks link determines direction. **Blocked by** means someone else’s work affects this issue. **Blocks** reverses that direction. **Also linked** carries no assumption about who is waiting. Select a row to inspect the original issue.
+
+The lookup requests up to 12 related issues in total and marks incomplete results. A missing link can reflect access, indexing delay or a result limit. An empty graph never clears a hold. The lookup is optional, and the original review stays usable if Graph is unavailable.
+
+### Can another assistant pick up the review?
+
+The Forge app declares three read-only tools through [Atlassian Rovo MCP](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/). Each tool takes an explicit Jira issue key. Use a key from your own site.
+
+| Question | Tool | What to check |
+| --- | --- | --- |
+| What’s the next decision? | `aftergreen-mcp-status` | On a shared follow-up, compare the revision and counts with the issue panel. On a linked simulation incident, check progress. |
+| Has support raised another cancellation? | `aftergreen-cancellation-signals` | Use the linked simulation incident. Compare visible signals with the saved revision and inspect coverage before acting. |
+| What else depends on this? | `aftergreen-mcp-graph` | Check link direction, Jira keys and status categories. If access fails, check dependencies from the Jira issue panel. |
+
+An organization admin may need to approve the `read:graph:issue:jira` scope during installation. For external use, a site administrator enables the desired tools under **Atlassian Administration → Apps → Sites → Connected apps → Aftergreen**. Open the installed app in Jira first and complete any access prompt. In an MCP client, add the remote server below, select the same site and authorize with your Atlassian account.
+
+```text
+https://mcp.atlassian.com/forge/36e3b7ad-239d-41c0-a205-3c684497042a
+```
+
+Development tool names can end in `_development`. Discover the enabled names with `tools/list`, then call the status tool with an issue key such as `{"issueKey":"OPS-402"}`. The client receives the returned data. Use a client approved by your organization. These tools cannot approve a review, dispatch a Jira task, cancel an order or release a shipment.
 
 ### How I’d measure the difference
 
@@ -129,7 +159,7 @@ For a support lead, I’d measure time to the first **verified** customer answer
 <details>
 <summary><strong>What I tested and where the sample stops</strong></summary>
 
-The Forge project’s 110 automated tests passed. They cover conflicting source rows, concurrent edits to the same revision, project access checks, approval invalidation and dispatch recovery. The suite runs against the app source, which is separate from this public website repository.
+The Forge project’s 127 automated tests passed. They cover conflicting source rows, concurrent edits to the same revision, project access checks, approval invalidation and dispatch recovery. The suite runs against the app source, which is separate from this public website repository.
 
 The browser sample lets you change the evidence and inspect the resulting decision. The simulator can also demonstrate a late cancellation in a pilot. Real Jira dispatch needs a shared review, another authorized editor and the owner's confirmation. The demo does not execute a payment or warehouse operation.
 
