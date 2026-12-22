@@ -1,0 +1,82 @@
+.try-canvas-open { overflow: hidden; }
+
+.try-canvas-dialog {
+  box-sizing: border-box;
+  inline-size: min(calc(100% - 48px), 1660px);
+  block-size: min(calc(100% - 48px), 1100px);
+  max-inline-size: none;
+  max-block-size: none;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #586c61;
+  border-radius: 16px;
+  color: #f4f0e7;
+  background: #17211f;
+  box-shadow: 0 22px 70px #0c151287;
+  overflow: hidden;
+}
+
+.try-canvas-dialog::backdrop { background: rgb(10 19 16 / 76%); }
+
+.try-canvas-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: 100%;
+}
+
+.try-canvas-bar {
+  display: flex;
+  min-block-size: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 16px;
+  border-bottom: 1px solid #42564c;
+  background: #20352e;
+}
+
+.try-canvas-bar h2 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 9px;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.try-canvas-bar small {
+  color: #bbd1c4;
+  font-size: .82rem;
+  font-weight: 500;
+}
+
+.try-canvas-bar button {
+  padding: 8px 11px;
+  border: 1px solid #899f91;
+  border-radius: 7px;
+  background: #17211f;
+  color: #f4f0e7;
+  white-space: nowrap;
+}
+
+.try-canvas-bar button:hover { background: #2e473d; }
+.try-canvas-bar button:focus-visible { outline: 2px solid #b6e5c7; outline-offset: 2px; }
+.try-canvas-bar button span { padding-inline-start: 4px; }
+
+.try-canvas-viewport iframe {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+}
+
+.try-canvas-status { margin: 24px; }
+
+@media (max-width: 680px) {
+  .try-canvas-dialog {
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+}
