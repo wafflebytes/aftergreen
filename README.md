@@ -8,6 +8,8 @@
 
 The interactive sample runs in your browser without a Jira account. For the Forge app, open the [live site](https://aftergreen-jira.vercel.app/) and choose **Add to Jira** as a Jira Cloud site admin.
 
+[Try the case](#try-the-case-in-two-minutes) · [Inside Jira](#inside-jira) · [Technical walkthrough](#what-happens-when-the-evidence-changes) · [Rovo](#what-the-agent-can-actually-do)
+
 ## The minute after checkout comes back
 
 <table>
@@ -97,11 +99,41 @@ The project canvas, issue panel, dashboard and Rovo agent bring the same review 
 | Original CSV files stay in the tab. Closing or refreshing it clears imported investigations. | Sharing saves normalized evidence and review history in Forge for authorized reviewers. Jira prompts may use Atlassian-hosted AI. |
 | Payment, order and warehouse actions are simulated. | Jira writes can be real. Aftergreen does not charge cards, place orders or release shipments. |
 
-### How a decision survives a handoff
+## Why the canvas keeps the source row
 
-The browser joins exports by `order_id`. Missing evidence, conflicting rows and explicit negative values remain distinct. Application rules determine the checkout groups. A language model can help interpret a question, but cannot approve or dispatch work.
+I tried a grid of 100 squares for the seven-checkout example. It looked as though 93 orders had gone missing. For small investigations, each mark now represents one checkout. Open a group to see its members, then open a checkout to see the line behind the decision.
 
-The installed app uses Forge Custom UI, React, Forge storage and permission-checked resolvers. Updates check the saved revision. A cancellation signal can invalidate a pending dispatch. If Jira times out, a dispatch marker gives the app a way to find an existing task before posting again.
+That last click matters. For CK-8041, line 2 of `warehouse.csv` explicitly says `released=false`. For CK-8046, there is no warehouse row. Two rows that disagree would be a third case. Aftergreen keeps them separate. A support agent can say *I found your order* without promising *your parcel hasn't left*.
+
+[![A late cancellation changes the review for CK-8041, with the supporting record alongside the decision](docs/gallery/04-source-evidence.png)](https://aftergreen-jira.vercel.app/#case)
+
+## What happens when the evidence changes
+
+| Step | What the app does | What to check |
+| --- | --- | --- |
+| Match | React in Forge Custom UI joins the four exports by `order_id` in the browser. Application code calculates the groups and counts. | Replace only the support export in the sample. Seven checkouts match. Line 2 of `support-late-cancellation.csv` changes CK-8041 from release review to a support hold. Two recovery candidates become one. |
+| Investigate | Ask can use Forge LLMs to interpret a question. The app validates the request and checks project access before querying Jira. | In an installed project, ask *Which open Jira issues are unassigned?* Pin a live card and refresh it when ownership changes. |
+| Share | Node.js resolvers store the normalized review in Forge storage. A second editor approves a specific revision. | Change the evidence after approval. The old approval no longer authorizes dispatch. |
+| Dispatch | Jira issue events can flag new cancellation evidence. The owner’s dispatch rechecks risk before creating a verification task. An uncertain response is reconciled using a dispatch marker. | If Jira accepted a task but the response was lost, look for the existing task before retrying. |
+
+### What the agent can actually do
+
+Open a shared follow-up in Jira and ask **Aftergreen Recovery** in Rovo, *What still needs to happen here?* Its read-only Forge action checks access to the issue and reads the saved review. Ask *What's blocking this issue?* and it can follow visible links up to two levels within the project. Even if someone marks the Jira issue Done, that status alone cannot establish that the warehouse released the order.
+
+In my Jira test, the issue panel and dashboard showed the same six checkouts. Two were ready, two held, one needed verification and one was done. Rovo found the draft and pointed to the outstanding review. The person who approves the evidence and the owner who dispatches work retain control.
+
+### How I’d measure the difference
+
+For a support lead, I’d measure time to the first **verified** customer answer and the number of cases reopened after a wrong answer. Saving two minutes of manual checking across 300 affected checkouts would return ten staff hours. That's a planning example. I haven’t measured that saving in a live store.
+
+<details>
+<summary><strong>What I tested and where the sample stops</strong></summary>
+
+The Forge project’s 110 automated tests passed. They cover conflicting source rows, concurrent edits to the same revision, project access checks, approval invalidation and dispatch recovery. The suite runs against the app source, which is separate from this public website repository.
+
+The browser sample lets you change the evidence and inspect the resulting decision. The simulator can also demonstrate a late cancellation in a pilot. Real Jira dispatch needs a shared review, another authorized editor and the owner's confirmation. The demo does not execute a payment or warehouse operation.
+
+</details>
 
 ## Run this repository locally
 
